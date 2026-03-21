@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useState } from 'react'
 import { Menu, X } from 'lucide-react'
 import { site } from '../data/site'
 
@@ -6,71 +6,53 @@ const links = [
   { id: 'home', label: 'Home' },
   { id: 'about', label: 'About' },
   { id: 'skills', label: 'Skills' },
+  { id: 'education', label: 'Education' },
   { id: 'experience', label: 'Experience' },
   { id: 'projects', label: 'Projects' },
   { id: 'services', label: 'What I Can Do' },
   { id: 'contact', label: 'Contact' },
 ]
 
-function scrollToId(id) {
-  const el = document.getElementById(id)
-  if (!el) return
-  el.scrollIntoView({ behavior: 'smooth', block: 'start' })
-}
-
-export default function Navbar() {
+export default function Navbar({ activePage = 'home', onPageChange }) {
   const [open, setOpen] = useState(false)
-  const [active, setActive] = useState('home')
 
-  const linkIds = useMemo(() => links.map((l) => l.id), [])
-
-  useEffect(() => {
-    const sections = linkIds
-      .map((id) => document.getElementById(id))
-      .filter(Boolean)
-
-    const io = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((e) => e.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0]
-        if (visible?.target?.id) setActive(visible.target.id)
-      },
-      { root: null, threshold: [0.15, 0.25, 0.35], rootMargin: '-20% 0px -65% 0px' },
-    )
-
-    sections.forEach((s) => io.observe(s))
-    return () => io.disconnect()
-  }, [linkIds])
+  function goToPage(pageId) {
+    if (typeof onPageChange === 'function') onPageChange(pageId)
+    setOpen(false)
+  }
 
   return (
-    <div className="sticky top-3 z-20">
-      <div className="rounded-3xl border border-slate-700/60 bg-slate-950/60 shadow-lg shadow-black/20 backdrop-blur">
-        <div className="flex items-center justify-between gap-3 px-4 py-3 sm:px-5">
+    <div className="sticky top-4 z-30">
+      <div className="relative overflow-hidden rounded-3xl border border-slate-700/60 bg-slate-950/55 shadow-2xl shadow-black/30 backdrop-blur-xl">
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(34,211,238,0.22),transparent_42%),radial-gradient(circle_at_top_left,rgba(59,130,246,0.16),transparent_40%)]" />
+
+        <div className="relative flex items-center justify-between gap-3 px-4 py-3 sm:px-5">
           <button
             type="button"
-            onClick={() => scrollToId('home')}
-            className="text-left"
+            onClick={() => goToPage('home')}
+            className="group text-left"
             aria-label="Go to Home"
           >
-            <p className="text-xs font-semibold uppercase tracking-[0.26em] text-primary-300">
+            {/* <p className="text-[10px] font-semibold uppercase tracking-[0.3em] text-cyan-200/90">
               Portfolio
+            </p> */}
+            <p className="text-sm font-semibold text-slate-50 transition group-hover:text-cyan-100">
+              {site.name}
             </p>
-            <p className="text-sm font-semibold text-slate-50">Abhishek</p>
           </button>
 
-          <nav className="hidden items-center gap-1 md:flex">
+          <nav className="hidden items-center gap-1 rounded-2xl border border-slate-700/50 bg-slate-900/40 p-1 md:flex">
             {links.map((l) => {
-              const isActive = active === l.id
+              const isActive = activePage === l.id
               return (
                 <button
                   key={l.id}
                   type="button"
-                  onClick={() => scrollToId(l.id)}
-                  className={`rounded-full px-3 py-1.5 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-300 ${
+                  onClick={() => goToPage(l.id)}
+                  className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 ${
                     isActive
-                      ? 'bg-primary-500 text-slate-950'
-                      : 'text-slate-300 hover:text-primary-200'
+                      ? 'bg-gradient-to-r from-cyan-300 to-sky-300 text-slate-950 shadow'
+                      : 'text-slate-300 hover:bg-slate-800/70 hover:text-cyan-100'
                   }`}
                 >
                   {l.label}
@@ -100,7 +82,7 @@ export default function Navbar() {
 
             <button
               type="button"
-              className="inline-flex items-center justify-center rounded-full border border-slate-700/80 bg-slate-900/60 p-2 text-slate-200 transition hover:border-primary-400/70 md:hidden"
+              className="inline-flex items-center justify-center rounded-xl border border-slate-700/80 bg-slate-900/70 p-2 text-slate-200 transition hover:border-cyan-400/70 hover:text-cyan-100 md:hidden"
               onClick={() => setOpen((v) => !v)}
               aria-label={open ? 'Close menu' : 'Open menu'}
             >
@@ -110,17 +92,18 @@ export default function Navbar() {
         </div>
 
         {open ? (
-          <div className="border-t border-slate-800/70 p-3 md:hidden">
+          <div className="relative border-t border-slate-700/70 p-3 md:hidden">
             <div className="grid grid-cols-2 gap-2">
               {links.map((l) => (
                 <button
                   key={l.id}
                   type="button"
-                  onClick={() => {
-                    setOpen(false)
-                    scrollToId(l.id)
-                  }}
-                  className="rounded-2xl border border-slate-800/80 bg-slate-900/50 px-3 py-2 text-left text-xs font-semibold text-slate-200 transition hover:border-primary-400/70"
+                  onClick={() => goToPage(l.id)}
+                  className={`rounded-xl border px-3 py-2 text-left text-xs font-semibold transition ${
+                    activePage === l.id
+                      ? 'border-cyan-400/70 bg-cyan-500/10 text-cyan-100'
+                      : 'border-slate-800/80 bg-slate-900/50 text-slate-200 hover:border-cyan-400/60'
+                  }`}
                 >
                   {l.label}
                 </button>

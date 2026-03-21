@@ -1,9 +1,9 @@
-import { motion } from 'framer-motion'
+import { motion as Motion } from 'framer-motion'
 
 export default function Section({ id, eyebrow, title, children }) {
   return (
     <section id={id} className="scroll-mt-28 py-12 sm:py-16">
-      <motion.div
+      <Motion.div
         initial={{ opacity: 0, y: 18 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.25 }}
@@ -20,7 +20,7 @@ export default function Section({ id, eyebrow, title, children }) {
           </h2>
         ) : null}
         <div className="mt-6">{children}</div>
-      </motion.div>
+      </Motion.div>
     </section>
   )
 }

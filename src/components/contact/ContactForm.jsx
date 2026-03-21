@@ -10,22 +10,34 @@ export default function ContactForm({ toEmail }) {
   const [status, setStatus] = useState('idle') // idle | sending | sent | error
   const [error, setError] = useState('')
 
-  const emailjsConfigured = useMemo(() => {
-    return Boolean(
-      getEnv('VITE_EMAILJS_SERVICE_ID') &&
-        getEnv('VITE_EMAILJS_TEMPLATE_ID') &&
-        getEnv('VITE_EMAILJS_PUBLIC_KEY'),
-    )
+  const missingEmailJsKeys = useMemo(() => {
+    const keys = [
+      'VITE_EMAILJS_SERVICE_ID',
+      'VITE_EMAILJS_TEMPLATE_ID',
+      'VITE_EMAILJS_PUBLIC_KEY',
+    ]
+
+    return keys.filter((k) => !getEnv(k))
   }, [])
+
+  const emailjsConfigured = useMemo(() => {
+    return missingEmailJsKeys.length === 0
+  }, [missingEmailJsKeys])
 
   async function onSubmit(e) {
     e.preventDefault()
     setError('')
 
+    if (!toEmail) {
+      setStatus('error')
+      setError('Contact email is missing. Please check site configuration.')
+      return
+    }
+
     if (!emailjsConfigured) {
       setStatus('error')
       setError(
-        'EmailJS is not configured. Add VITE_EMAILJS_SERVICE_ID, VITE_EMAILJS_TEMPLATE_ID, and VITE_EMAILJS_PUBLIC_KEY in your .env file.',
+        `EmailJS is not configured. Missing: ${missingEmailJsKeys.join(', ')}. Add them in your .env file (then restart the dev server).`,
       )
       return
     }
@@ -59,8 +71,18 @@ export default function ContactForm({ toEmail }) {
       setStatus('sent')
       setTimeout(() => setStatus('idle'), 2500)
     } catch (err) {
+      // EmailJS can return various shapes depending on browser/network errors.
+      // Logging the raw error helps diagnose template/key issues quickly.
+      console.error('EmailJS send failed:', err)
       setStatus('error')
-      setError('Failed to send message. Please try again or email directly.')
+      const errMsg =
+        (typeof err === 'object' && err) ?
+          String(err?.text || err?.message || '') :
+          String(err || '')
+
+      setError(
+        `Failed to send message. ${errMsg ? `Details: ${errMsg}` : 'Please try again or email directly.'}`,
+      )
     }
   }
 
@@ -113,7 +135,7 @@ export default function ContactForm({ toEmail }) {
 
       {!emailjsConfigured ? (
         <p className="text-[11px] text-slate-500">
-          EmailJS keys missing. The button will show an error until configured.
+          Missing EmailJS keys: {missingEmailJsKeys.join(', ')}
         </p>
       ) : null}
     </form>

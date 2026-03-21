@@ -32,12 +32,12 @@ export const site = {
     },
     {
       label: 'GitHub',
-      href: 'https://github.com/your-github', // TODO: replace
+      href: '', // set to your GitHub profile URL
       Icon: Github,
     },
     {
       label: 'Naukri',
-      href: 'https://www.naukri.com/mnjuser/profile?id=&altresid',
+      href: '', // set to your Naukri profile URL
       Icon: Globe,
     },
   ],
@@ -81,10 +81,20 @@ export const site = {
         Icon: Shield,
         items: [
           'Secure Coding',
+          'OWASP Top 10 vulnerabilities',
           'Auth (Basics)',
           'API Security (Basics)',
+          'API Security',
+          'Data Protection',
+          'Encryption Basics',
+          'Error Handling',
+          'Secure Deployment',
+          'CI/CD Security',
+          'VPN Concepts',
+          'Nmap',
           'Basic Linux Commands',
-          'Networking (TCP/IP, DNS, HTTP/HTTPS)',
+          'DNS',
+          'Networking (TCP/IP, HTTP/HTTPS)',
         ],
       },
       {
@@ -109,11 +119,32 @@ export const site = {
     {
       title: 'Software Developer Intern',
       company: 'AINXT Technoprovision',
-      period: '92 Days',
+      period: '3 Months',
       bullets: [
         'Contributed to feature delivery and bug fixing on web products.',
         'Worked closely with senior developers and followed best practices.',
       ],
+    },
+  ],
+
+  education: [
+    {
+      degree: 'Bachelor of Technology (B.Tech) in Computer Science and Engineering',
+      institute: 'Sandip University',
+      scoreLabel: 'CGPA',
+      completed: 'Graduation Year: 2025',
+    },
+    {
+      degree: 'Diploma in Computer Engineering',
+      institute: 'Gautam Polytechnic Institute, Kolpewadi',
+      scoreLabel: 'Percentage',
+      completed: 'Completed: July 2022',
+    },
+    {
+      degree: 'Secondary School Certificate (SSC)',
+      institute: 'Marutirav Dagdugi Tidke Patil Vidyalay, Chas (Nali)',
+      scoreLabel: 'Percentage',
+      completed: 'Completed: 2018',
     },
   ],
 
@@ -123,8 +154,8 @@ export const site = {
       description:
         'A multi-module system for customers and admins featuring profile management, admin configuration, and dashboard UI.',
       stack: ['Next.js', 'Tailwind CSS', 'REST APIs'],
-      github: 'https://github.com/your-github/project', // placeholder
-      live: 'https://demo.example.com', // placeholder
+      github: '', // set to your project repo URL
+      live: '', // set to your live demo URL
       highlights: [
         'Role-based dashboards for customers and admins',
         'Clean, responsive UI with scalable components',
@@ -134,14 +165,38 @@ export const site = {
   ],
 
   whatICanDo: [
-    { title: 'Build responsive UI', detail: 'Mobile-first layouts that look great on any device.' },
-    { title: 'API integration', detail: 'Integrate REST APIs cleanly with good error handling.' },
-    { title: 'Convert design to code', detail: 'Pixel-aware UI implementation from Figma to React.' },
-    { title: 'Performance optimization', detail: 'Reduce re-renders, optimize loading, improve UX.' },
+    {
+      title: 'Build responsive UI',
+      detail: 'Mobile-first layouts that look great on any device.',
+      imageUrl:
+        'https://images.unsplash.com/photo-1461749280684-dccba630e2f6?auto=format&fit=crop&w=1200&q=80',
+      infoUrl: 'https://developer.mozilla.org/en-US/docs/Learn/CSS/CSS_layout/Responsive_Design',
+    },
+    {
+      title: 'API integration',
+      detail: 'Integrate REST APIs cleanly with good error handling.',
+      imageUrl:
+        'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=1200&q=80',
+      infoUrl: 'https://owasp.org/www-project-api-security/',
+    },
+    {
+      title: 'Convert design to code',
+      detail: 'Pixel-aware UI implementation from Figma to React.',
+      imageUrl:
+        'https://images.unsplash.com/photo-1586717791821-3f44a563fa4c?auto=format&fit=crop&w=1200&q=80',
+      infoUrl: 'https://www.figma.com/best-practices/',
+    },
+    {
+      title: 'Performance optimization',
+      detail: 'Reduce re-renders, optimize loading, improve UX.',
+      imageUrl:
+        'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1200&q=80',
+      infoUrl: 'https://web.dev/explore/fast',
+    },
   ],
 
   github: {
-    username: 'your-github', // TODO: replace
+    username: '',
   },
 }
 
