@@ -52,6 +52,13 @@ function logoForTech(tech) {
   if (t.includes('mysql')) return 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/mysql/mysql-original.svg'
   if (t.includes('github')) return 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/github/github-original.svg'
   if (t.includes('aws')) return 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/amazonwebservices/amazonwebservices-original-wordmark.svg'
+  if (t.includes('chatgpt')) return 'https://cdn.simpleicons.org/openai'
+  if (t.includes('copilot')) return 'https://cdn.simpleicons.org/githubcopilot'
+  if (t.includes('gemini')) return 'https://cdn.simpleicons.org/googlegemini'
+  if (t.includes('perplexity')) return 'https://cdn.simpleicons.org/perplexity'
+  if (t.includes('claude')) return 'https://cdn.simpleicons.org/anthropic'
+  if (t.includes('cursor')) return 'https://logo.clearbit.com/cursor.com'
+  if (t.includes('antigravity')) return 'https://logo.clearbit.com/antigravity.dev'
   return null
 }
 
@@ -98,11 +105,28 @@ function detailsForService(title) {
 }
 
 export default function App() {
+  const PAGE_STORAGE_KEY = 'portfolio.currentPage'
+  const SERVICE_STORAGE_KEY = 'portfolio.selectedServiceTitle'
+  const allowedPages = new Set([
+    'home',
+    'about',
+    'skills',
+    'education',
+    'experience',
+    'projects',
+    'services',
+    'service-detail',
+    'contact',
+  ])
   const [resumeAvailable, setResumeAvailable] = useState(null) // null | true | false
-  const [currentPage, setCurrentPage] = useState('home')
+  const [currentPage, setCurrentPage] = useState(() => {
+    const savedPage = localStorage.getItem(PAGE_STORAGE_KEY)
+    return savedPage && allowedPages.has(savedPage) ? savedPage : 'home'
+  })
   const [selectedService, setSelectedService] = useState(null)
   const knownTech = [...new Set(site.skills.groups.flatMap((group) => group.items))]
   const knownTechWithLogos = knownTech.filter((tech) => Boolean(logoForTech(tech)))
+  const marqueeTech = [...knownTechWithLogos, ...knownTechWithLogos, ...knownTechWithLogos]
 
   useEffect(() => {
     let alive = true
@@ -131,6 +155,32 @@ export default function App() {
       alive = false
     }
   }, [])
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'auto' })
+  }, [currentPage])
+
+  useEffect(() => {
+    localStorage.setItem(PAGE_STORAGE_KEY, currentPage)
+  }, [currentPage])
+
+  useEffect(() => {
+    if (currentPage !== 'service-detail') return
+    if (selectedService) return
+
+    const savedServiceTitle = localStorage.getItem(SERVICE_STORAGE_KEY)
+    if (!savedServiceTitle) {
+      setCurrentPage('services')
+      return
+    }
+
+    const restoredService = site.whatICanDo.find((service) => service.title === savedServiceTitle)
+    if (restoredService) {
+      setSelectedService(restoredService)
+    } else {
+      setCurrentPage('services')
+    }
+  }, [currentPage, selectedService])
 
   return (
     <div className="min-h-screen text-slate-100">
@@ -419,6 +469,7 @@ export default function App() {
                   type="button"
                   onClick={() => {
                     setSelectedService(w)
+                    localStorage.setItem(SERVICE_STORAGE_KEY, w.title)
                     setCurrentPage('service-detail')
                   }}
                   className="w-full rounded-2xl p-5 text-left transition hover:bg-slate-900/45"
@@ -438,6 +489,18 @@ export default function App() {
         {/* SERVICE DETAIL PAGE */}
         {currentPage === 'service-detail' && selectedService ? (
           <Section id="service-detail" eyebrow="Service details" title={selectedService.title}>
+            <div className="mb-4">
+              <button
+                type="button"
+                onClick={() => {
+                  setCurrentPage('services')
+                  localStorage.removeItem(SERVICE_STORAGE_KEY)
+                }}
+                className="inline-flex items-center gap-2 rounded-full border border-slate-700/80 bg-slate-900/50 px-4 py-2 text-xs font-semibold text-slate-200 transition hover:border-cyan-400/70"
+              >
+                <ArrowLeft size={14} />
+              </button>
+            </div>
             <Card>
               {selectedService.imageUrl ? (
                 <img
@@ -459,11 +522,13 @@ export default function App() {
               <div className="mt-5 flex flex-wrap gap-2">
                 <button
                   type="button"
-                  onClick={() => setCurrentPage('services')}
+                  onClick={() => {
+                    setCurrentPage('services')
+                    localStorage.removeItem(SERVICE_STORAGE_KEY)
+                  }}
                   className="inline-flex items-center gap-2 rounded-full border border-slate-700/80 bg-slate-900/50 px-4 py-2 text-xs font-semibold text-slate-200 transition hover:border-cyan-400/70"
                 >
                   <ArrowLeft size={14} />
-                  Back to services
                 </button>
                 {selectedService.infoUrl ? (
                   <a
@@ -519,24 +584,36 @@ export default function App() {
 
         <footer className="border-t border-slate-800/80 py-8 text-xs text-slate-500">
           <div className="mx-auto mb-6 w-full max-w-4xl overflow-hidden rounded-2xl border border-slate-800/80 bg-slate-950/50 py-3">
-            <Motion.div
-              className="flex w-max items-center gap-4 px-4"
-              animate={{ x: ['0%', '-50%'] }}
-              transition={{ duration: 26, ease: 'linear', repeat: Infinity }}
-            >
-              {[...knownTechWithLogos, ...knownTechWithLogos].map((tech, idx) => {
-                const logo = logoForTech(tech)
-                return (
-                  <span
-                    key={`${tech}-${idx}`}
-                    title={tech}
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm sm:h-10 sm:w-10"
-                  >
-                    <img src={logo} alt={tech} className="h-5 w-5 object-contain" />
-                  </span>
-                )
-              })}
-            </Motion.div>
+            <div className="tech-marquee">
+              {[0, 1].map((trackIndex) => (
+                <div
+                  key={trackIndex}
+                  className="tech-marquee__track"
+                  aria-hidden={trackIndex === 1 ? 'true' : undefined}
+                >
+                  {marqueeTech.map((tech, iconIndex) => {
+                    const logo = logoForTech(tech)
+                    return (
+                      <span
+                        key={`${trackIndex}-${tech}-${iconIndex}`}
+                        title={tech}
+                        className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm sm:h-10 sm:w-10"
+                      >
+                        <img
+                          src={logo}
+                          alt={tech}
+                          className="h-5 w-5 object-contain"
+                          onError={(event) => {
+                            event.currentTarget.onerror = null
+                            event.currentTarget.src = '/favicon.svg'
+                          }}
+                        />
+                      </span>
+                    )
+                  })}
+                </div>
+              ))}
+            </div>
           </div>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p>© {new Date().getFullYear()} {site.name}. All rights reserved.</p>

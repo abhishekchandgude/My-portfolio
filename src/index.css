@@ -26,3 +26,37 @@ body {
 ::selection {
   background: rgba(6, 182, 212, 0.25);
 }
+
+.tech-marquee {
+  display: flex;
+  width: max-content;
+  align-items: center;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  will-change: transform;
+  animation: tech-marquee-scroll 38s linear infinite;
+  animation-play-state: running;
+}
+
+.tech-marquee__track {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: nowrap;
+}
+
+.tech-marquee__track::after {
+  content: '';
+  flex: 0 0 1rem;
+}
+
+@keyframes tech-marquee-scroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}

@@ -1,4 +1,5 @@
 import {
+  Brain,
   Briefcase,
   Cloud,
   Code2,
@@ -100,7 +101,30 @@ export const site = {
       {
         title: 'Workflow',
         Icon: Terminal,
-        items: ['Reusable components', 'Responsive UI', 'Performance mindset'],
+        items: [
+          'Reusable components',
+          'Responsive UI',
+          'Performance mindset',
+          'Clean code structure',
+          'Code reviews',
+          'Debugging and troubleshooting',
+          'Version control with Git',
+          'Agile collaboration',
+          'Testing mindset',
+        ],
+      },
+      {
+        title: 'AI Tools',
+        Icon: Brain,
+        items: [
+          'ChatGPT',
+          'GitHub Copilot',
+          'Google Gemini',
+          'Perplexity',
+          'Claude',
+          'Cursor',
+          'Antigravity',
+        ],
       },
     ],
   },
@@ -176,7 +200,7 @@ export const site = {
       title: 'API integration',
       detail: 'Integrate REST APIs cleanly with good error handling.',
       imageUrl:
-        'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=1200&q=80',
+        'https://images.unsplash.com/photo-1518773553398-650c184e0bb3?auto=format&fit=crop&w=1200&q=80',
       infoUrl: 'https://owasp.org/www-project-api-security/',
     },
     {
