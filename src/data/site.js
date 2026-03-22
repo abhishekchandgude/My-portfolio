@@ -200,7 +200,7 @@ export const site = {
         "Vercel",
       ],
       github: "",
-      live: "https://code-buddy-git-main-abhishek-03d11bc9.vercel.app/",
+      live: "https://code-buddy-rho-ivory.vercel.app/",
       highlights: [
         "AI chatbot powered by Groq",
         "Multiple model support",
