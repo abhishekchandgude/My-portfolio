@@ -187,6 +187,28 @@ export const site = {
         "API-driven data flows with secure practices",
       ],
     },
+    {
+      title: "CodeBuddy AI - Smart Coding Assistant",
+      description:
+        "AI-powered chatbot built using React and Node.js with Groq API integration for fast and intelligent coding assistance.",
+      stack: [
+        "React.js",
+        "Node.js",
+        "Express.js",
+        "Groq API",
+        "Tailwind CSS",
+        "Vercel",
+      ],
+      github: "",
+      live: "https://code-buddy-git-main-abhishek-03d11bc9.vercel.app/",
+      highlights: [
+        "AI chatbot powered by Groq",
+        "Multiple model support",
+        "Real-time chat interface",
+        "Fast responses",
+        "Responsive design",
+      ],
+    },
   ],
 
   whatICanDo: [
