@@ -1,8 +1,8 @@
 import { motion as Motion } from 'framer-motion'
 
-export default function Section({ id, eyebrow, title, children }) {
+export default function Section({ id, eyebrow, title, children, className = '' }) {
   return (
-    <section id={id} className="scroll-mt-28 py-12 sm:py-16">
+    <section id={id} className={`scroll-mt-28 py-12 sm:py-16 ${className}`}>
       <Motion.div
         initial={{ opacity: 0, y: 18 }}
         whileInView={{ opacity: 1, y: 0 }}

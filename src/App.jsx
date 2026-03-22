@@ -52,13 +52,19 @@ function logoForTech(tech) {
   if (t.includes('mysql')) return 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/mysql/mysql-original.svg'
   if (t.includes('github')) return 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/github/github-original.svg'
   if (t.includes('aws')) return 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/amazonwebservices/amazonwebservices-original-wordmark.svg'
-  if (t.includes('chatgpt')) return 'https://cdn.simpleicons.org/openai'
+  if (t.includes('chatgpt')) return 'https://chatgpt.com/favicon.ico'
   if (t.includes('copilot')) return 'https://cdn.simpleicons.org/githubcopilot'
   if (t.includes('gemini')) return 'https://cdn.simpleicons.org/googlegemini'
-  if (t.includes('perplexity')) return 'https://cdn.simpleicons.org/perplexity'
+  // if (t.includes('perplexity')) return 'https://cdn.simpleicons.org/perplexity'
   if (t.includes('claude')) return 'https://cdn.simpleicons.org/anthropic'
-  if (t.includes('cursor')) return 'https://logo.clearbit.com/cursor.com'
-  if (t.includes('antigravity')) return 'https://logo.clearbit.com/antigravity.dev'
+  if (t.includes('cursor')) return 'https://www.cursor.com/favicon.ico'
+  if (t.includes('antigravity')) return 'https://www.google.com/favicon.ico'
+  return null
+}
+
+function aiIconForTech(tech) {
+  const sameIcon = logoForTech(tech)
+  if (sameIcon) return null
   return null
 }
 
@@ -125,8 +131,8 @@ export default function App() {
   })
   const [selectedService, setSelectedService] = useState(null)
   const knownTech = [...new Set(site.skills.groups.flatMap((group) => group.items))]
-  const knownTechWithLogos = knownTech.filter((tech) => Boolean(logoForTech(tech)))
-  const marqueeTech = [...knownTechWithLogos, ...knownTechWithLogos, ...knownTechWithLogos]
+  const knownTechWithIcons = knownTech.filter((tech) => Boolean(logoForTech(tech) || aiIconForTech(tech)))
+  const marqueeTech = [...knownTechWithIcons, ...knownTechWithIcons, ...knownTechWithIcons]
 
   useEffect(() => {
     let alive = true
@@ -461,7 +467,7 @@ export default function App() {
 
         {/* WHAT I CAN DO */}
         {currentPage === 'services' ? (
-          <Section id="services" eyebrow="What I can do" title="How I help teams ship">
+          <Section id="services" eyebrow="What I can do" title="How I Build & Deliver Solutions">
           <div className="grid gap-4 md:grid-cols-2">
             {site.whatICanDo.map((w) => (
               <Card key={w.title} className="p-0">
@@ -488,7 +494,7 @@ export default function App() {
 
         {/* SERVICE DETAIL PAGE */}
         {currentPage === 'service-detail' && selectedService ? (
-          <Section id="service-detail" eyebrow="Service details" title={selectedService.title}>
+          <Section id="service-detail" eyebrow="Service details" title={selectedService.title} className="mt-2">
             <div className="mb-4">
               <button
                 type="button"
@@ -593,21 +599,26 @@ export default function App() {
                 >
                   {marqueeTech.map((tech, iconIndex) => {
                     const logo = logoForTech(tech)
+                    const AiIcon = aiIconForTech(tech)
                     return (
                       <span
                         key={`${trackIndex}-${tech}-${iconIndex}`}
                         title={tech}
                         className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm sm:h-10 sm:w-10"
                       >
-                        <img
-                          src={logo}
-                          alt={tech}
-                          className="h-5 w-5 object-contain"
-                          onError={(event) => {
-                            event.currentTarget.onerror = null
-                            event.currentTarget.src = '/favicon.svg'
-                          }}
-                        />
+                        {AiIcon ? (
+                          <AiIcon className="h-5 w-5 text-slate-800" aria-label={tech} />
+                        ) : (
+                          <img
+                            src={logo}
+                            alt={tech}
+                            className="h-5 w-5 object-contain"
+                            onError={(event) => {
+                              event.currentTarget.onerror = null
+                              event.currentTarget.src = '/favicon.svg'
+                            }}
+                          />
+                        )}
                       </span>
                     )
                   })}

@@ -6,9 +6,16 @@ function getEnv(name) {
   return import.meta.env[name]
 }
 
+function buildCaptcha() {
+  const left = Math.floor(Math.random() * 8) + 2
+  const right = Math.floor(Math.random() * 8) + 2
+  return { left, right, answer: left + right }
+}
+
 export default function ContactForm({ toEmail }) {
   const [status, setStatus] = useState('idle') // idle | sending | sent | error
   const [error, setError] = useState('')
+  const [captcha, setCaptcha] = useState(buildCaptcha)
 
   const missingEmailJsKeys = useMemo(() => {
     const keys = [
@@ -23,6 +30,16 @@ export default function ContactForm({ toEmail }) {
   const emailjsConfigured = useMemo(() => {
     return missingEmailJsKeys.length === 0
   }, [missingEmailJsKeys])
+
+  const emailjsLikelyMisconfigured = useMemo(() => {
+    const templateId = String(getEnv('VITE_EMAILJS_TEMPLATE_ID') || '')
+    const publicKey = String(getEnv('VITE_EMAILJS_PUBLIC_KEY') || '')
+    return (
+      templateId === 'your_template_id' ||
+      publicKey.startsWith('template_') ||
+      publicKey.toLowerCase().includes('your_public_key')
+    )
+  }, [])
 
   async function onSubmit(e) {
     e.preventDefault()
@@ -42,15 +59,31 @@ export default function ContactForm({ toEmail }) {
       return
     }
 
+    if (emailjsLikelyMisconfigured) {
+      setStatus('error')
+      setError(
+        'EmailJS keys look incorrect. Set VITE_EMAILJS_TEMPLATE_ID to your template id (starts with template_) and VITE_EMAILJS_PUBLIC_KEY to your public key from EmailJS account settings.',
+      )
+      return
+    }
+
     const form = e.currentTarget
     const formData = new FormData(form)
     const name = String(formData.get('name') || '').trim()
     const email = String(formData.get('email') || '').trim()
     const message = String(formData.get('message') || '').trim()
+    const captchaInput = Number(String(formData.get('captcha') || '').trim())
 
-    if (!name || !email || !message) {
+    if (!name || !email || !message || Number.isNaN(captchaInput)) {
       setStatus('error')
-      setError('Please fill all fields.')
+      setError('Please fill all fields, including captcha.')
+      return
+    }
+
+    if (captchaInput !== captcha.answer) {
+      setStatus('error')
+      setError('Captcha answer is incorrect. Please try again.')
+      setCaptcha(buildCaptcha())
       return
     }
 
@@ -68,6 +101,7 @@ export default function ContactForm({ toEmail }) {
         { publicKey: getEnv('VITE_EMAILJS_PUBLIC_KEY') },
       )
       form.reset()
+      setCaptcha(buildCaptcha())
       setStatus('sent')
       setTimeout(() => setStatus('idle'), 2500)
     } catch (err) {
@@ -112,6 +146,17 @@ export default function ContactForm({ toEmail }) {
           rows={4}
           placeholder="Tell me about the role, project, or idea…"
           className="mt-1 w-full resize-none rounded-xl border border-slate-800/80 bg-slate-900/50 px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-300"
+        />
+      </div>
+      <div>
+        <label className="text-xs font-semibold text-slate-300">
+          Captcha: {captcha.left} + {captcha.right} = ?
+        </label>
+        <input
+          name="captcha"
+          type="number"
+          placeholder="Enter answer"
+          className="mt-1 w-full rounded-xl border border-slate-800/80 bg-slate-900/50 px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-300"
         />
       </div>
 
