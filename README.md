@@ -4,16 +4,14 @@ Modern, dark, and fully responsive developer portfolio built with **React**, **V
 
 ## Features
 
-- Hero with **Resume download** + quick contact buttons
-- About (summary + objective)
-- Skills (grouped cards)
-- Experience timeline
-- Project cards (GitHub + Live links placeholders)
-- “What I can do” services section
-- GitHub stats section (auto via images)
-- Contact section + EmailJS form
-- Smooth scrolling navbar + scroll-based active link
-- Responsive design (mobile → desktop)
+- Single-page layout with smooth scrolling and a scroll-aware navbar (active section highlight)
+- Hero with availability badge, résumé download and code-card visual
+- About with quick facts and auto-calculated stats
+- Experience timeline, featured project cards, grouped skills with tech logos
+- Services, education and contact sections
+- EmailJS contact form with captcha and a mailto fallback (config errors are never shown to visitors)
+- Accessible (skip link, labelled inputs, reduced-motion support) and fully responsive
+- All content lives in `src/data/site.js` — edit that file to update the site
 
 ## Project structure
 

@@ -1,27 +1,33 @@
 import { motion as Motion } from 'framer-motion'
 
-export default function Section({ id, eyebrow, title, children, className = '' }) {
+export default function Section({ id, index, eyebrow, title, description, children, className = '' }) {
   return (
-    <section id={id} className={`scroll-mt-28 py-12 sm:py-16 ${className}`}>
+    <section id={id} className={`py-20 sm:py-24 ${className}`}>
       <Motion.div
-        initial={{ opacity: 0, y: 18 }}
+        initial={{ opacity: 0, y: 24 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.25 }}
-        transition={{ duration: 0.5, ease: 'easeOut' }}
+        viewport={{ once: true, amount: 0.15 }}
+        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
       >
-        {eyebrow ? (
-          <p className="text-xs font-semibold uppercase tracking-[0.26em] text-primary-300">
-            {eyebrow}
-          </p>
-        ) : null}
-        {title ? (
-          <h2 className="mt-3 text-balance text-2xl font-semibold tracking-tight text-slate-50 sm:text-3xl">
-            {title}
-          </h2>
-        ) : null}
-        <div className="mt-6">{children}</div>
+        <header className="max-w-2xl">
+          {eyebrow ? (
+            <p className="flex items-center gap-3 font-mono text-xs font-medium uppercase tracking-[0.2em] text-cyan-300">
+              {index ? <span className="text-slate-500">{index}</span> : null}
+              <span className="h-px w-8 bg-cyan-400/50" />
+              {eyebrow}
+            </p>
+          ) : null}
+          {title ? (
+            <h2 className="mt-4 text-balance text-3xl font-bold tracking-tight text-white sm:text-4xl">
+              {title}
+            </h2>
+          ) : null}
+          {description ? (
+            <p className="mt-4 text-pretty text-base leading-relaxed text-slate-400">{description}</p>
+          ) : null}
+        </header>
+        <div className="mt-12">{children}</div>
       </Motion.div>
     </section>
   )
 }
-

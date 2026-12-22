@@ -1,9 +1,19 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import emailjs from '@emailjs/browser'
-import { Send } from 'lucide-react'
+import { CheckCircle2, Loader2, Send } from 'lucide-react'
 
-function getEnv(name) {
-  return import.meta.env[name]
+const env = import.meta.env
+const EMAILJS = {
+  serviceId: env.VITE_EMAILJS_SERVICE_ID,
+  templateId: env.VITE_EMAILJS_TEMPLATE_ID,
+  publicKey: env.VITE_EMAILJS_PUBLIC_KEY,
+}
+const configured = Object.values(EMAILJS).every(Boolean)
+
+if (!configured && env.DEV) {
+  console.warn(
+    '[ContactForm] EmailJS is not configured. Set VITE_EMAILJS_SERVICE_ID, VITE_EMAILJS_TEMPLATE_ID and VITE_EMAILJS_PUBLIC_KEY in .env',
+  )
 }
 
 function buildCaptcha() {
@@ -12,178 +22,148 @@ function buildCaptcha() {
   return { left, right, answer: left + right }
 }
 
+const inputClass =
+  'mt-2 w-full rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-sm text-white placeholder:text-slate-500 transition focus:border-cyan-400/60 focus:bg-white/[0.05] focus:outline-none focus:ring-4 focus:ring-cyan-400/10'
+
+function Field({ id, label, children }) {
+  return (
+    <div>
+      <label htmlFor={id} className="text-sm font-medium text-slate-300">
+        {label}
+      </label>
+      {children}
+    </div>
+  )
+}
+
 export default function ContactForm({ toEmail }) {
   const [status, setStatus] = useState('idle') // idle | sending | sent | error
   const [error, setError] = useState('')
   const [captcha, setCaptcha] = useState(buildCaptcha)
 
-  const missingEmailJsKeys = useMemo(() => {
-    const keys = [
-      'VITE_EMAILJS_SERVICE_ID',
-      'VITE_EMAILJS_TEMPLATE_ID',
-      'VITE_EMAILJS_PUBLIC_KEY',
-    ]
-
-    return keys.filter((k) => !getEnv(k))
-  }, [])
-
-  const emailjsConfigured = useMemo(() => {
-    return missingEmailJsKeys.length === 0
-  }, [missingEmailJsKeys])
-
-  const emailjsLikelyMisconfigured = useMemo(() => {
-    const templateId = String(getEnv('VITE_EMAILJS_TEMPLATE_ID') || '')
-    const publicKey = String(getEnv('VITE_EMAILJS_PUBLIC_KEY') || '')
-    return (
-      templateId === 'your_template_id' ||
-      publicKey.startsWith('template_') ||
-      publicKey.toLowerCase().includes('your_public_key')
-    )
-  }, [])
-
   async function onSubmit(e) {
     e.preventDefault()
     setError('')
 
-    if (!toEmail) {
-      setStatus('error')
-      setError('Contact email is missing. Please check site configuration.')
-      return
-    }
-
-    if (!emailjsConfigured) {
-      setStatus('error')
-      setError(
-        `EmailJS is not configured. Missing: ${missingEmailJsKeys.join(', ')}. Add them in your .env file (then restart the dev server).`,
-      )
-      return
-    }
-
-    if (emailjsLikelyMisconfigured) {
-      setStatus('error')
-      setError(
-        'EmailJS keys look incorrect. Set VITE_EMAILJS_TEMPLATE_ID to your template id (starts with template_) and VITE_EMAILJS_PUBLIC_KEY to your public key from EmailJS account settings.',
-      )
-      return
-    }
-
     const form = e.currentTarget
-    const formData = new FormData(form)
-    const name = String(formData.get('name') || '').trim()
-    const email = String(formData.get('email') || '').trim()
-    const message = String(formData.get('message') || '').trim()
-    const captchaInput = Number(String(formData.get('captcha') || '').trim())
+    const data = new FormData(form)
+    const name = String(data.get('name') || '').trim()
+    const email = String(data.get('email') || '').trim()
+    const message = String(data.get('message') || '').trim()
+    const captchaInput = Number(String(data.get('captcha') || '').trim())
 
-    if (!name || !email || !message || Number.isNaN(captchaInput)) {
+    if (!name || !email || !message) {
       setStatus('error')
-      setError('Please fill all fields, including captcha.')
+      setError('Please fill in your name, email and message.')
       return
     }
 
     if (captchaInput !== captcha.answer) {
       setStatus('error')
-      setError('Captcha answer is incorrect. Please try again.')
+      setError('That answer isn’t quite right — please try the new question.')
       setCaptcha(buildCaptcha())
+      return
+    }
+
+    if (!configured) {
+      setStatus('error')
+      setError('The contact form is temporarily unavailable.')
       return
     }
 
     setStatus('sending')
     try {
       await emailjs.send(
-        getEnv('VITE_EMAILJS_SERVICE_ID'),
-        getEnv('VITE_EMAILJS_TEMPLATE_ID'),
-        {
-          from_name: name,
-          reply_to: email,
-          message,
-          to_email: toEmail,
-        },
-        { publicKey: getEnv('VITE_EMAILJS_PUBLIC_KEY') },
+        EMAILJS.serviceId,
+        EMAILJS.templateId,
+        { from_name: name, reply_to: email, message, to_email: toEmail },
+        { publicKey: EMAILJS.publicKey },
       )
       form.reset()
       setCaptcha(buildCaptcha())
       setStatus('sent')
-      setTimeout(() => setStatus('idle'), 2500)
     } catch (err) {
-      // EmailJS can return various shapes depending on browser/network errors.
-      // Logging the raw error helps diagnose template/key issues quickly.
-      console.error('EmailJS send failed:', err)
+      if (env.DEV) console.error('EmailJS send failed:', err)
       setStatus('error')
-      const errMsg =
-        (typeof err === 'object' && err) ?
-          String(err?.text || err?.message || '') :
-          String(err || '')
-
-      setError(
-        `Failed to send message. ${errMsg ? `Details: ${errMsg}` : 'Please try again or email directly.'}`,
-      )
+      setError('Something went wrong while sending your message.')
     }
   }
 
+  if (status === 'sent') {
+    return (
+      <div className="flex h-full min-h-80 flex-col items-center justify-center text-center">
+        <CheckCircle2 size={44} className="text-emerald-400" />
+        <p className="mt-4 text-lg font-semibold text-white">Message sent — thank you!</p>
+        <p className="mt-2 max-w-xs text-sm text-slate-400">I’ll get back to you as soon as possible, usually within a day.</p>
+        <button
+          type="button"
+          onClick={() => setStatus('idle')}
+          className="mt-6 text-sm font-semibold text-cyan-300 hover:text-cyan-200"
+        >
+          Send another message
+        </button>
+      </div>
+    )
+  }
+
   return (
-    <form onSubmit={onSubmit} className="space-y-3">
-      <div>
-        <label className="text-xs font-semibold text-slate-300">Name</label>
-        <input
-          name="name"
-          placeholder="Your name"
-          className="mt-1 w-full rounded-xl border border-slate-800/80 bg-slate-900/50 px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-300"
-        />
+    <form onSubmit={onSubmit} className="space-y-5" noValidate>
+      <div className="grid gap-5 sm:grid-cols-2">
+        <Field id="cf-name" label="Name">
+          <input id="cf-name" name="name" autoComplete="name" required placeholder="Jane Doe" className={inputClass} />
+        </Field>
+        <Field id="cf-email" label="Email">
+          <input
+            id="cf-email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            required
+            placeholder="jane@company.com"
+            className={inputClass}
+          />
+        </Field>
       </div>
-      <div>
-        <label className="text-xs font-semibold text-slate-300">Email</label>
-        <input
-          name="email"
-          type="email"
-          placeholder="you@email.com"
-          className="mt-1 w-full rounded-xl border border-slate-800/80 bg-slate-900/50 px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-300"
-        />
-      </div>
-      <div>
-        <label className="text-xs font-semibold text-slate-300">Message</label>
+      <Field id="cf-message" label="Message">
         <textarea
+          id="cf-message"
           name="message"
-          rows={4}
-          placeholder="Tell me about the role, project, or idea…"
-          className="mt-1 w-full resize-none rounded-xl border border-slate-800/80 bg-slate-900/50 px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-300"
+          rows={5}
+          required
+          placeholder="Tell me about the role, project or idea…"
+          className={`${inputClass} resize-none`}
         />
-      </div>
-      <div>
-        <label className="text-xs font-semibold text-slate-300">
-          Captcha: {captcha.left} + {captcha.right} = ?
-        </label>
+      </Field>
+      <Field id="cf-captcha" label={`Quick check: what is ${captcha.left} + ${captcha.right}?`}>
         <input
+          id="cf-captcha"
           name="captcha"
           type="number"
-          placeholder="Enter answer"
-          className="mt-1 w-full rounded-xl border border-slate-800/80 bg-slate-900/50 px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-300"
+          inputMode="numeric"
+          required
+          placeholder="Your answer"
+          className={`${inputClass} sm:max-w-40`}
         />
-      </div>
+      </Field>
 
       {status === 'error' ? (
-        <p className="text-xs font-semibold text-rose-300">{error}</p>
-      ) : null}
-      {status === 'sent' ? (
-        <p className="text-xs font-semibold text-emerald-300">
-          Message sent successfully.
+        <p role="alert" className="rounded-lg border border-rose-400/20 bg-rose-400/[0.06] px-4 py-3 text-sm text-rose-200">
+          {error}{' '}
+          <a href={`mailto:${toEmail}`} className="font-semibold underline underline-offset-2">
+            Email me directly
+          </a>
+          .
         </p>
       ) : null}
 
       <button
         type="submit"
         disabled={status === 'sending'}
-        className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-cyan-400 px-4 py-2.5 text-sm font-semibold text-slate-950 shadow-lg shadow-cyan-500/20 transition hover:bg-cyan-300 disabled:cursor-not-allowed disabled:opacity-60"
+        className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-cyan-400 px-5 py-3.5 text-sm font-semibold text-slate-950 shadow-lg shadow-cyan-500/20 transition hover:bg-cyan-300 disabled:cursor-not-allowed disabled:opacity-60"
       >
-        <Send size={16} />
-        {status === 'sending' ? 'Sending…' : 'Send Message'}
+        {status === 'sending' ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} />}
+        {status === 'sending' ? 'Sending…' : 'Send message'}
       </button>
-
-      {!emailjsConfigured ? (
-        <p className="text-[11px] text-slate-500">
-          Missing EmailJS keys: {missingEmailJsKeys.join(', ')}
-        </p>
-      ) : null}
     </form>
   )
 }
-

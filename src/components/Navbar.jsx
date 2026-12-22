@@ -1,135 +1,138 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { AnimatePresence, motion as Motion } from 'framer-motion'
 import { Menu, X } from 'lucide-react'
 import { site } from '../data/site'
 
-const links = [
-  { id: 'home', label: 'Home' },
+const navLinks = [
   { id: 'about', label: 'About' },
-  { id: 'skills', label: 'Skills' },
-  { id: 'education', label: 'Education' },
   { id: 'experience', label: 'Experience' },
   { id: 'projects', label: 'Projects' },
-  { id: 'services', label: 'What I Can Do' },
-  { id: 'contact', label: 'Contact' },
+  { id: 'skills', label: 'Skills' },
+  { id: 'services', label: 'Services' },
+  { id: 'education', label: 'Education' },
 ]
 
-export default function Navbar({ activePage = 'home', onPageChange }) {
-  const [open, setOpen] = useState(false)
+function useActiveSection(ids) {
+  const [active, setActive] = useState('')
 
-  function goToPage(pageId) {
-    if (typeof onPageChange === 'function') onPageChange(pageId)
-    setOpen(false)
-  }
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) setActive(entry.target.id)
+        })
+      },
+      // A section counts as active when it crosses the upper-middle of the viewport.
+      { rootMargin: '-40% 0px -55% 0px' },
+    )
+    ids.forEach((id) => {
+      const el = document.getElementById(id)
+      if (el) observer.observe(el)
+    })
+    return () => observer.disconnect()
+  }, [ids])
 
-  return (
-    <div className="sticky top-4 z-30">
-      <div className="relative overflow-hidden rounded-3xl border border-slate-700/60 bg-slate-950/55 shadow-2xl shadow-black/30 backdrop-blur-xl">
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(34,211,238,0.22),transparent_42%),radial-gradient(circle_at_top_left,rgba(59,130,246,0.16),transparent_40%)]" />
-
-        <div className="relative flex items-center justify-between gap-3 px-4 py-3 sm:px-5">
-          <button
-            type="button"
-            onClick={() => goToPage('home')}
-            className="group text-left"
-            aria-label="Go to Home"
-          >
-            {/* <p className="text-[10px] font-semibold uppercase tracking-[0.3em] text-cyan-200/90">
-              Portfolio
-            </p> */}
-            <p className="text-sm font-semibold text-slate-50 transition group-hover:text-cyan-100">
-              {site.name}
-            </p>
-          </button>
-
-          <nav className="hidden items-center gap-1 rounded-2xl border border-slate-700/50 bg-slate-900/40 p-1 md:flex">
-            {links.map((l) => {
-              const isActive = activePage === l.id
-              return (
-                <button
-                  key={l.id}
-                  type="button"
-                  onClick={() => goToPage(l.id)}
-                  className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 ${
-                    isActive
-                      ? 'bg-gradient-to-r from-cyan-300 to-sky-300 text-slate-950 shadow'
-                      : 'text-slate-300 hover:bg-slate-800/70 hover:text-cyan-100'
-                  }`}
-                >
-                  {l.label}
-                </button>
-              )
-            })}
-          </nav>
-
-          <div className="flex items-center gap-2">
-            <div className="hidden items-center gap-2 lg:flex">
-              {site.socials
-                .filter((s) => s.href && s.href !== '#')
-                .map((s) => (
-                  <a
-                    key={s.label}
-                    href={s.href}
-                    target={s.href.startsWith('http') ? '_blank' : undefined}
-                    rel={s.href.startsWith('http') ? 'noreferrer' : undefined}
-                    aria-label={s.label}
-                    title={s.label}
-                    className="inline-flex items-center justify-center rounded-full border border-slate-700/80 bg-slate-900/60 p-2 text-slate-200 transition hover:border-primary-400/70 hover:text-primary-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-300"
-                  >
-                    <s.Icon size={16} />
-                  </a>
-                ))}
-            </div>
-
-            <button
-              type="button"
-              className="inline-flex items-center justify-center rounded-xl border border-slate-700/80 bg-slate-900/70 p-2 text-slate-200 transition hover:border-cyan-400/70 hover:text-cyan-100 md:hidden"
-              onClick={() => setOpen((v) => !v)}
-              aria-label={open ? 'Close menu' : 'Open menu'}
-            >
-              {open ? <X size={18} /> : <Menu size={18} />}
-            </button>
-          </div>
-        </div>
-
-        {open ? (
-          <div className="relative border-t border-slate-700/70 p-3 md:hidden">
-            <div className="grid grid-cols-2 gap-2">
-              {links.map((l) => (
-                <button
-                  key={l.id}
-                  type="button"
-                  onClick={() => goToPage(l.id)}
-                  className={`rounded-xl border px-3 py-2 text-left text-xs font-semibold transition ${
-                    activePage === l.id
-                      ? 'border-cyan-400/70 bg-cyan-500/10 text-cyan-100'
-                      : 'border-slate-800/80 bg-slate-900/50 text-slate-200 hover:border-cyan-400/60'
-                  }`}
-                >
-                  {l.label}
-                </button>
-              ))}
-            </div>
-
-            <div className="mt-3 flex flex-wrap gap-2">
-              {site.socials
-                .filter((s) => s.href && s.href !== '#')
-                .map((s) => (
-                  <a
-                    key={s.label}
-                    href={s.href}
-                    target={s.href.startsWith('http') ? '_blank' : undefined}
-                    rel={s.href.startsWith('http') ? 'noreferrer' : undefined}
-                    className="inline-flex items-center gap-2 rounded-full border border-slate-800/80 bg-slate-900/50 px-3 py-2 text-xs font-semibold text-slate-200 transition hover:border-primary-400/70"
-                  >
-                    <s.Icon size={14} />
-                    {s.label}
-                  </a>
-                ))}
-            </div>
-          </div>
-        ) : null}
-      </div>
-    </div>
-  )
+  return active
 }
 
+const sectionIds = ['home', ...navLinks.map((l) => l.id), 'contact']
+
+export default function Navbar() {
+  const [open, setOpen] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
+  const active = useActiveSection(sectionIds)
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 12)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
+  const initials = site.name
+    .split(' ')
+    .map((n) => n[0])
+    .join('')
+
+  return (
+    <header
+      className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
+        scrolled || open ? 'border-b border-white/[0.06] bg-[#05070d]/80 backdrop-blur-xl' : 'border-b border-transparent'
+      }`}
+    >
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-8">
+        <a href="#home" className="group flex items-center gap-3" aria-label="Back to top">
+          <span className="grid h-9 w-9 place-items-center rounded-lg bg-gradient-to-br from-cyan-300 to-sky-500 font-mono text-sm font-bold text-slate-950">
+            {initials}
+          </span>
+          <span className="hidden text-sm font-semibold text-white sm:block">{site.name}</span>
+        </a>
+
+        <nav aria-label="Primary" className="hidden items-center gap-1 lg:flex">
+          {navLinks.map((l) => (
+            <a
+              key={l.id}
+              href={`#${l.id}`}
+              className={`relative rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                active === l.id ? 'text-white' : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              {l.label}
+              {active === l.id ? (
+                <Motion.span
+                  layoutId="nav-underline"
+                  className="absolute inset-x-3 -bottom-px h-px bg-cyan-400"
+                />
+              ) : null}
+            </a>
+          ))}
+        </nav>
+
+        <div className="flex items-center gap-2">
+          <a
+            href="#contact"
+            className="hidden rounded-lg bg-white px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-cyan-200 sm:inline-flex"
+          >
+            Let&apos;s talk
+          </a>
+          <button
+            type="button"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-white/10 text-slate-200 transition hover:border-white/25 lg:hidden"
+            onClick={() => setOpen((v) => !v)}
+            aria-label={open ? 'Close menu' : 'Open menu'}
+            aria-expanded={open}
+          >
+            {open ? <X size={18} /> : <Menu size={18} />}
+          </button>
+        </div>
+      </div>
+
+      <AnimatePresence>
+        {open ? (
+          <Motion.nav
+            aria-label="Mobile"
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            className="overflow-hidden border-t border-white/[0.06] lg:hidden"
+          >
+            <div className="mx-auto grid max-w-6xl gap-1 px-5 py-4 sm:px-8">
+              {[...navLinks, { id: 'contact', label: 'Contact' }].map((l) => (
+                <a
+                  key={l.id}
+                  href={`#${l.id}`}
+                  onClick={() => setOpen(false)}
+                  className={`rounded-lg px-3 py-2.5 text-sm font-medium transition ${
+                    active === l.id ? 'bg-white/[0.06] text-white' : 'text-slate-300 hover:bg-white/[0.04]'
+                  }`}
+                >
+                  {l.label}
+                </a>
+              ))}
+            </div>
+          </Motion.nav>
+        ) : null}
+      </AnimatePresence>
+    </header>
+  )
+}
