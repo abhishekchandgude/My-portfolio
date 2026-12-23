@@ -156,7 +156,7 @@ function Hero() {
             </Button>
             {site.resumeUrl ? (
               <Button href={site.resumeUrl} variant="secondary" download="Abhishek-Chandgude-Resume.pdf">
-                <Download size={16} /> Download résumé
+                <Download size={16} /> Download Resume
               </Button>
             ) : null}
           </Motion.div>

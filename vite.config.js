@@ -39,4 +39,10 @@ function siteUrl() {
 export default defineConfig({
   plugins: [react(), siteUrl()],
   preview: { headers: productionHeaders() },
+  // Unit tests (npm test): React components in a simulated browser.
+  test: {
+    environment: 'jsdom',
+    setupFiles: ['./src/test/setup.js'],
+    include: ['src/**/*.test.{js,jsx}'],
+  },
 })

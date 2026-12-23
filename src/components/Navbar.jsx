@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion as Motion } from 'framer-motion'
 import { Menu, Moon, Sun, X } from 'lucide-react'
 import { site } from '../data/site'
+import { scrollToSection } from '../lib/scrollToSection'
 
 const navLinks = [
   { id: 'about', label: 'About' },
@@ -73,6 +74,24 @@ export default function Navbar() {
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const active = useActiveSection(sectionIds)
+  // The section a mobile-menu link asked for, scrolled to once the menu has finished closing.
+  // The close animation measures the menu's height, and framer-motion puts the page's scroll back
+  // where it was while it measures: a scroll started during the animation would be undone.
+  const pendingSection = useRef(null)
+
+  function onMenuClosed() {
+    if (!pendingSection.current) return
+    scrollToSection(pendingSection.current)
+    pendingSection.current = null
+  }
+
+  function onMobileLinkClick(event, id) {
+    // Ctrl/Cmd/Shift-click opens a new tab or window: leave that to the browser.
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+    event.preventDefault()
+    pendingSection.current = id
+    setOpen(false)
+  }
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12)
@@ -140,13 +159,13 @@ export default function Navbar() {
         </div>
       </div>
 
-      <AnimatePresence>
+      <AnimatePresence onExitComplete={onMenuClosed}>
         {open ? (
           <Motion.nav
             aria-label="Mobile"
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
+            exit={{ height: 0, opacity: 0, transition: { duration: 0.2 } }}
             className="overflow-hidden border-t border-white/[0.06] lg:hidden"
           >
             <div className="mx-auto grid max-w-6xl gap-1 px-5 py-4 sm:px-8">
@@ -154,7 +173,7 @@ export default function Navbar() {
                 <a
                   key={l.id}
                   href={`#${l.id}`}
-                  onClick={() => setOpen(false)}
+                  onClick={(e) => onMobileLinkClick(e, l.id)}
                   className={`rounded-lg px-3 py-2.5 text-sm font-medium transition ${
                     active === l.id ? 'bg-white/[0.06] text-white' : 'text-slate-300 hover:bg-white/[0.04]'
                   }`}
