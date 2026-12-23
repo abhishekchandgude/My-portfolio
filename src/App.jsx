@@ -3,6 +3,7 @@ import {
   ArrowRight,
   ArrowUpRight,
   ArrowUp,
+  Award,
   Briefcase,
   Download,
   Github,
@@ -28,7 +29,7 @@ function yearsSince(isoMonth) {
 
 const stats = [
   { value: `${Math.max(1, Math.floor(yearsSince(site.careerStart)))}+`, label: 'Years of experience' },
-  { value: `${site.projects.length + (site.featuredProject ? 1 : 0)}+`, label: 'Featured projects' },
+  { value: `${(site.featuredProject?.liveSites?.length ?? 0) + (site.featuredProject ? 1 : 0)}`, label: 'Live websites' },
   {
     value: `${new Set(site.skills.groups.slice(0, 4).flatMap((g) => g.items)).size}+`,
     label: 'Technologies',
@@ -42,36 +43,64 @@ const fadeUp = {
 
 /* ---------------------------------- Hero ---------------------------------- */
 
-function CodeCard() {
-  const line = (indent, children) => (
-    <div style={{ paddingLeft: `${indent * 1.25}rem` }} className="whitespace-pre-wrap">
-      {children}
-    </div>
-  )
-  const k = (t) => <span className="text-sky-300">{t}</span>
-  const s = (t) => <span className="text-emerald-300">&apos;{t}&apos;</span>
-  const p = (t) => <span className="text-slate-500">{t}</span>
+function ProofCard() {
+  const fp = site.featuredProject
+  const sites = [{ name: fp.title, url: fp.url }, ...(fp.liveSites ?? []).map((s) => ({ name: s.name, url: s.url }))]
+  const tools =
+    fp.toolGroups.reduce((n, g) => n + g.tools.length, 0) + (fp.liveSites ?? []).reduce((n, s) => n + s.tools, 0)
+  const numbers = [
+    { value: String(sites.length), label: 'Live websites' },
+    { value: `${Math.floor(tools / 5) * 5}+`, label: 'Free tools shipped' },
+    { value: site.testsCount, label: 'Automated tests' },
+  ]
 
   return (
     <div className="relative">
-      <div className="absolute -inset-px rounded-2xl bg-gradient-to-br from-cyan-400/40 via-transparent to-sky-500/30 blur-sm" />
-      <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#0a0f1a]/95 shadow-2xl shadow-black/50">
-        <div className="flex items-center gap-2 border-b border-white/[0.06] px-4 py-3">
-          <span className="h-3 w-3 rounded-full bg-rose-400/80" />
-          <span className="h-3 w-3 rounded-full bg-amber-400/80" />
-          <span className="h-3 w-3 rounded-full bg-emerald-400/80" />
-          <span className="ml-3 font-mono text-xs text-slate-500">developer.js</span>
+      <div className="absolute -inset-px rounded-2xl bg-gradient-to-br from-accent-400/40 via-transparent to-accent2-500/30 blur-sm" />
+      <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-ink-2/95 shadow-2xl shadow-black/50">
+        <div className="flex items-center justify-between border-b border-white/[0.06] px-5 py-3.5">
+          <p className="font-mono text-xs uppercase tracking-[0.18em] text-slate-400">Live work</p>
+          <span className="inline-flex items-center gap-2 text-xs font-medium text-emerald-300">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" /> In production
+          </span>
         </div>
-        <div className="p-5 font-mono text-[13px] leading-7 text-slate-300 sm:p-6">
-          {line(0, <><span className="text-fuchsia-300">const</span> {k('developer')} {p('=')} {p('{')}</>)}
-          {line(1, <>name{p(':')} {s(site.name)}{p(',')}</>)}
-          {line(1, <>role{p(':')} {s('Frontend Developer')}{p(',')}</>)}
-          {line(1, <>location{p(':')} {s(site.location)}{p(',')}</>)}
-          {line(1, <>stack{p(': [')}{s('React')}{p(', ')}{s('Next.js')}{p(', ')}{s('Node.js')}{p('],')}</>)}
-          {line(1, <>focus{p(':')} {s('UI · Performance · Security')}{p(',')}</>)}
-          {line(1, <>available{p(':')} <span className="text-amber-300">{String(site.available)}</span>{p(',')}</>)}
-          {line(0, p('}'))}
-        </div>
+
+        <dl className="grid grid-cols-3 divide-x divide-white/[0.06] border-b border-white/[0.06]">
+          {numbers.map((n) => (
+            <div key={n.label} className="flex flex-col px-4 py-5 sm:px-5">
+              <dt className="order-2 mt-1 text-[11px] leading-snug text-slate-500 sm:text-xs">{n.label}</dt>
+              <dd className="text-2xl font-bold tracking-tight text-white sm:text-3xl">{n.value}</dd>
+            </div>
+          ))}
+        </dl>
+
+        <ul className="divide-y divide-white/[0.04] px-2 py-2">
+          {sites.map((s) => (
+            <li key={s.url}>
+              <a
+                href={s.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group flex items-center justify-between gap-3 rounded-lg px-3 py-2.5 transition hover:bg-white/[0.03]"
+              >
+                <span className="flex min-w-0 items-center gap-3">
+                  <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400" />
+                  <span className="truncate font-mono text-[13px] text-slate-300 group-hover:text-white">
+                    {s.url.replace(/^https?:\/\//, '')}
+                  </span>
+                </span>
+                <span className="flex items-center gap-2 text-xs text-slate-500">
+                  <span className="hidden sm:inline">{s.name}</span>
+                  <ArrowUpRight size={14} className="text-slate-600 transition group-hover:text-accent-300" />
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+
+        <p className="border-t border-white/[0.06] px-5 py-3 text-xs text-slate-500">
+          Designed, built, tested and deployed solo with TypeScript, Vite, Vitest and Playwright.
+        </p>
       </div>
     </div>
   )
@@ -81,7 +110,7 @@ function Hero() {
   return (
     <section id="home" className="relative flex min-h-[min(100svh,58rem)] items-center pt-28 pb-16">
       <div className="bg-grid pointer-events-none absolute inset-0 -z-10" />
-      <div className="pointer-events-none absolute left-1/2 top-24 -z-10 h-[28rem] w-[56rem] -translate-x-1/2 rounded-full bg-cyan-500/15 blur-[120px]" />
+      <div className="pointer-events-none absolute left-1/2 top-24 -z-10 h-[28rem] w-[56rem] -translate-x-1/2 rounded-full bg-accent-500/15 blur-[120px]" />
 
       <div className="grid w-full items-center gap-14 lg:grid-cols-[1.15fr_1fr]">
         <Motion.div initial="hidden" animate="show">
@@ -95,11 +124,11 @@ function Hero() {
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
               </span>
-              Open to Frontend / Full Stack roles
+              Open to Full Stack roles
             </Motion.div>
           ) : null}
 
-          <Motion.p variants={fadeUp} custom={1} className="mt-8 font-mono text-sm text-cyan-300">
+          <Motion.p variants={fadeUp} custom={1} className="mt-8 font-mono text-sm text-accent-300">
             Hi, my name is
           </Motion.p>
           <Motion.h1
@@ -108,7 +137,7 @@ function Hero() {
             className="mt-3 text-balance text-5xl font-extrabold tracking-tight text-white sm:text-6xl lg:text-7xl"
           >
             {site.name}
-            <span className="text-cyan-400">.</span>
+            <span className="text-accent-400">.</span>
           </Motion.h1>
           <Motion.p
             variants={fadeUp}
@@ -153,9 +182,8 @@ function Hero() {
           initial={{ opacity: 0, y: 30, scale: 0.97 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ duration: 0.8, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
-          className="hidden md:block"
         >
-          <CodeCard />
+          <ProofCard />
         </Motion.div>
       </div>
     </section>
@@ -194,7 +222,7 @@ function About() {
         <Card className="h-fit space-y-6">
           {facts.map(({ Icon, label, value }) => (
             <div key={label} className="flex gap-4">
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-white/10 bg-white/[0.03] text-cyan-300">
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-white/10 bg-white/[0.03] text-accent-300">
                 <Icon size={18} />
               </span>
               <div>
@@ -218,15 +246,15 @@ function Experience() {
         {site.experience.map((e, i) => (
           <li key={`${e.title}-${e.period}`} className="relative">
             <span
-              className={`absolute -left-[37px] top-7 h-3 w-3 rounded-full ring-4 ring-[#05070d] sm:-left-[45px] ${
-                i === 0 ? 'bg-cyan-400' : 'bg-slate-600'
+              className={`absolute -left-[37px] top-7 h-3 w-3 rounded-full ring-4 ring-ink sm:-left-[45px] ${
+                i === 0 ? 'bg-accent-400' : 'bg-slate-600'
               }`}
             />
             <Card>
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <h3 className="text-lg font-semibold text-white">{e.title}</h3>
-                  <p className="mt-1 text-sm text-cyan-300">
+                  <p className="mt-1 text-sm text-accent-300">
                     {e.company} <span className="text-slate-500">· {e.type}</span>
                   </p>
                 </div>
@@ -257,12 +285,13 @@ function Experience() {
 /* -------------------------------- Projects -------------------------------- */
 
 function ProjectCard({ project, index }) {
-  const { title, subtitle, description, stack, highlights, github, live } = project
+  const { title, subtitle, description, stack, highlights, github, live, status, image } = project
   return (
-    <Card as="article" className="group relative flex flex-col overflow-hidden p-0 hover:-translate-y-1 hover:border-cyan-400/30">
-      <div className="relative flex h-44 items-end overflow-hidden border-b border-white/[0.06] bg-gradient-to-br from-cyan-500/15 via-sky-500/5 to-transparent p-6">
+    <Card as="article" className="group relative flex flex-col overflow-hidden p-0 hover:-translate-y-1 hover:border-accent-400/30">
+      {image ? <Screenshot src={image} alt={`Screenshot of ${title}`} /> : null}
+      <div className="relative flex h-24 items-center overflow-hidden border-b border-white/[0.06] bg-gradient-to-br from-accent-500/15 via-accent2-500/5 to-transparent px-6">
         <div className="bg-grid absolute inset-0 opacity-60" />
-        <span className="absolute right-5 top-3 font-mono text-7xl font-bold text-white/[0.06] transition group-hover:text-cyan-400/10">
+        <span className="absolute right-5 top-1/2 -translate-y-1/2 font-mono text-5xl font-bold text-white/[0.06] transition group-hover:text-accent-400/10">
           {String(index + 1).padStart(2, '0')}
         </span>
         <div className="relative flex -space-x-2">
@@ -276,7 +305,7 @@ function ProjectCard({ project, index }) {
       </div>
 
       <div className="flex flex-1 flex-col p-6">
-        <p className="font-mono text-xs uppercase tracking-wider text-cyan-300">{subtitle}</p>
+        <p className="font-mono text-xs uppercase tracking-wider text-accent-300">{subtitle}</p>
         <h3 className="mt-2 text-xl font-semibold text-white">{title}</h3>
         <p className="mt-3 text-[15px] leading-relaxed text-slate-400">{description}</p>
         <ul className="mt-5 space-y-2">
@@ -303,7 +332,7 @@ function ProjectCard({ project, index }) {
           ) : null}
           {!live && !github ? (
             <span className="inline-flex items-center gap-2 text-sm text-slate-500">
-              <span className="h-1.5 w-1.5 rounded-full bg-amber-400/80" /> Private client project
+              <span className="h-1.5 w-1.5 rounded-full bg-amber-400/80" /> {status ?? 'Private client project'}
             </span>
           ) : null}
         </div>
@@ -312,26 +341,67 @@ function ProjectCard({ project, index }) {
   )
 }
 
+/** A small screenshot of a project, from /public/screens (600×375, 16:10). */
+function Screenshot({ src, alt, className = 'w-full' }) {
+  return (
+    <img
+      src={src}
+      alt={alt}
+      width="600"
+      height="375"
+      loading="lazy"
+      decoding="async"
+      className={`block aspect-[16/10] max-w-none border-b border-white/[0.06] object-cover object-top ${className}`}
+    />
+  )
+}
+
+function CaseStudy({ study }) {
+  const columns = [
+    { title: 'The problem', items: [study.problem] },
+    { title: 'How I built it', items: study.approach },
+    { title: 'Results', items: study.results },
+  ]
+  return (
+    <div className="relative grid gap-8 border-t border-white/[0.06] p-6 sm:p-10 md:grid-cols-3">
+      {columns.map((c) => (
+        <div key={c.title}>
+          <h4 className="font-mono text-xs font-medium uppercase tracking-[0.18em] text-accent-300">{c.title}</h4>
+          {c.items.length === 1 ? (
+            <p className="mt-4 text-[15px] leading-relaxed text-slate-300">{c.items[0]}</p>
+          ) : (
+            <ul className="mt-4 space-y-2.5">
+              {c.items.map((it) => (
+                <Bullet key={it}>{it}</Bullet>
+              ))}
+            </ul>
+          )}
+        </div>
+      ))}
+    </div>
+  )
+}
+
 function FeaturedProject({ project }) {
-  const { title, subtitle, url, description, highlights, toolGroups, comingSoon } = project
+  const { title, subtitle, url, description, highlights, toolGroups, comingSoon, caseStudy } = project
   const host = url.replace(/^https?:\/\//, '')
   const toolCount = toolGroups.reduce((n, g) => n + g.tools.length, 0)
 
   return (
-    <article className="relative overflow-hidden rounded-3xl border border-cyan-400/25 bg-gradient-to-br from-cyan-400/[0.07] via-white/[0.02] to-transparent">
+    <article className="relative overflow-hidden rounded-3xl border border-accent-400/25 bg-gradient-to-br from-accent-400/[0.07] via-white/[0.02] to-transparent">
       <div className="bg-grid pointer-events-none absolute inset-0 opacity-50" />
-      <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-cyan-400/20 blur-[100px]" />
+      <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-accent-400/20 blur-[100px]" />
 
       <div className="relative grid gap-10 p-6 sm:p-10 lg:grid-cols-[1fr_1.35fr]">
         <div className="flex flex-col">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-full bg-cyan-400 px-3 py-1 text-xs font-bold text-slate-950">Featured</span>
+            <span className="rounded-full bg-accent-400 px-3 py-1 text-xs font-bold text-slate-950">Featured</span>
             <span className="inline-flex items-center gap-2 rounded-full border border-emerald-400/25 bg-emerald-400/[0.06] px-3 py-1 text-xs font-medium text-emerald-200">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" /> Live
             </span>
           </div>
           <h3 className="mt-6 text-4xl font-extrabold tracking-tight text-white sm:text-5xl">{title}</h3>
-          <p className="mt-2 font-mono text-sm text-cyan-300">{subtitle}</p>
+          <p className="mt-2 font-mono text-sm text-accent-300">{subtitle}</p>
           <p className="mt-5 text-[15px] leading-relaxed text-slate-300">{description}</p>
 
           <ul className="mt-6 space-y-2.5">
@@ -371,13 +441,13 @@ function FeaturedProject({ project }) {
                     target="_blank"
                     rel="noopener noreferrer"
                     title={t.desc}
-                    className="group flex items-center justify-between gap-3 rounded-xl border border-white/[0.07] bg-[#070b14]/70 px-3 py-2.5 sm:px-4 sm:py-3 transition hover:border-cyan-400/40 hover:bg-cyan-400/[0.05]"
+                    className="group flex items-center justify-between gap-3 rounded-xl border border-white/[0.07] bg-ink-3/70 px-3 py-2.5 sm:px-4 sm:py-3 transition hover:border-accent-400/40 hover:bg-accent-400/[0.05]"
                   >
                     <span className="min-w-0">
                       <span className="block truncate text-[13px] sm:text-sm font-medium text-slate-100 group-hover:text-white">{t.name}</span>
                       <span className="hidden truncate text-xs sm:block text-slate-500">{t.desc}</span>
                     </span>
-                    <ArrowUpRight size={15} className="shrink-0 text-slate-600 transition group-hover:text-cyan-300" />
+                    <ArrowUpRight size={15} className="shrink-0 text-slate-600 transition group-hover:text-accent-300" />
                   </a>
                 ))}
               </div>
@@ -385,7 +455,75 @@ function FeaturedProject({ project }) {
           ))}
         </div>
       </div>
+      {caseStudy ? <CaseStudy study={caseStudy} /> : null}
     </article>
+  )
+}
+
+function LiveSites({ sites }) {
+  return (
+    <div className="mb-6">
+      <div className="mb-4 flex items-center justify-between">
+        <p className="font-mono text-xs font-medium uppercase tracking-[0.18em] text-slate-400">More live PeppyKit sites</p>
+        <span className="font-mono text-xs text-slate-600">{String(sites.length).padStart(2, '0')}</span>
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {sites.map(({ name, url, Icon, tools, desc, popular, image }) => (
+          <Card
+            key={url}
+            as="article"
+            className="group flex flex-col overflow-hidden p-5 hover:-translate-y-1 hover:border-accent-400/30"
+          >
+            {image ? <Screenshot src={image} alt={`Screenshot of ${name}`} className="-mx-5 -mt-5 mb-5 w-[calc(100%+2.5rem)]" /> : null}
+            <div className="flex items-start justify-between gap-3">
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-accent-400/20 bg-accent-400/[0.08] text-accent-300">
+                <Icon size={20} />
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/25 bg-emerald-400/[0.06] px-2.5 py-0.5 text-[11px] font-medium text-emerald-200">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" /> Live
+              </span>
+            </div>
+            <h4 className="mt-4 text-lg font-semibold text-white">{name}</h4>
+            <a
+              href={url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-0.5 font-mono text-xs text-accent-300 hover:text-accent-200"
+            >
+              {url.replace(/^https?:\/\//, '')}
+            </a>
+            <p className="mt-3 text-sm leading-relaxed text-slate-400">{desc}</p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {popular.map((t) => (
+                <a
+                  key={t.path}
+                  href={t.path === '/' ? url : `${url}${t.path}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="rounded-lg border border-white/[0.07] bg-ink-3/70 px-2.5 py-1 text-xs text-slate-300 transition hover:border-accent-400/40 hover:text-white"
+                >
+                  {t.name}
+                </a>
+              ))}
+            </div>
+            <div className="mt-auto flex items-center justify-between pt-5">
+              <span className="text-xs text-slate-500">
+                {tools} {tools === 1 ? 'tool' : 'tools'}
+              </span>
+              <a
+                href={url}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Visit ${name}`}
+                className="inline-flex items-center gap-1 text-sm font-medium text-accent-300 hover:text-accent-200"
+              >
+                Visit <ArrowUpRight size={15} />
+              </a>
+            </div>
+          </Card>
+        ))}
+      </div>
+    </div>
   )
 }
 
@@ -403,6 +541,7 @@ function Projects() {
           <FeaturedProject project={site.featuredProject} />
         </div>
       ) : null}
+      {site.featuredProject?.liveSites?.length ? <LiveSites sites={site.featuredProject.liveSites} /> : null}
       <div className="grid gap-6 md:grid-cols-2">
         {site.projects.map((p, i) => (
           <ProjectCard key={p.title} project={p} index={i} />
@@ -434,7 +573,7 @@ function Skills() {
           </div>
         </Card>
         {rest.map((g) => (
-          <Card key={g.title} className={g.items.length > 6 ? 'lg:col-span-2' : ''}>
+          <Card key={g.title} className={(g.wide ?? g.items.length > 6) ? 'lg:col-span-2' : ''}>
             <GroupHeader group={g} />
             <div className="mt-5 flex flex-wrap gap-2">
               {g.items.map((it) => (
@@ -453,7 +592,7 @@ function GroupHeader({ group }) {
   return (
     <div className="flex items-center justify-between">
       <div className="flex items-center gap-3">
-        <span className="grid h-9 w-9 place-items-center rounded-lg bg-cyan-400/10 text-cyan-300">
+        <span className="grid h-9 w-9 place-items-center rounded-lg bg-accent-400/10 text-accent-300">
           <Icon size={18} />
         </span>
         <h3 className="font-semibold text-white">{title}</h3>
@@ -470,8 +609,8 @@ function Services() {
     <Section id="services" index="05" eyebrow="Services" title="How I can help." description="What I bring to a team or project.">
       <div className="grid gap-5 sm:grid-cols-2">
         {site.services.map(({ title, Icon, detail, points }) => (
-          <Card key={title} className="group hover:border-cyan-400/30 hover:bg-white/[0.04]">
-            <span className="grid h-12 w-12 place-items-center rounded-xl border border-cyan-400/20 bg-cyan-400/10 text-cyan-300 transition group-hover:scale-105">
+          <Card key={title} className="group hover:border-accent-400/30 hover:bg-white/[0.04]">
+            <span className="grid h-12 w-12 place-items-center rounded-xl border border-accent-400/20 bg-accent-400/10 text-accent-300 transition group-hover:scale-105">
               <Icon size={22} />
             </span>
             <h3 className="mt-5 text-lg font-semibold text-white">{title}</h3>
@@ -492,19 +631,47 @@ function Services() {
 
 function Education() {
   return (
-    <Section id="education" index="06" eyebrow="Education" title="Academic background.">
+    <Section id="education" index="06" eyebrow="Education" title="Academic background & certifications.">
       <div className="grid gap-5 md:grid-cols-3">
         {site.education.map((edu, i) => (
-          <Card key={edu.degree} className={i === 0 ? 'border-cyan-400/25 bg-cyan-400/[0.03]' : ''}>
+          <Card key={edu.degree} className={i === 0 ? 'border-accent-400/25 bg-accent-400/[0.03]' : ''}>
             <div className="flex items-center justify-between">
-              <GraduationCap size={22} className={i === 0 ? 'text-cyan-300' : 'text-slate-500'} />
+              <GraduationCap size={22} className={i === 0 ? 'text-accent-300' : 'text-slate-500'} />
               <span className="font-mono text-sm text-slate-400">{edu.completed}</span>
             </div>
             <h3 className="mt-5 font-semibold leading-snug text-white">{edu.degree}</h3>
             <p className="mt-2 text-sm text-slate-400">{edu.institute}</p>
+            {edu.score ? <p className="mt-1 font-mono text-xs text-accent-300">{edu.score}</p> : null}
           </Card>
         ))}
       </div>
+
+      {site.certifications?.length ? (
+        <div className="mt-10">
+          <div className="mb-4 flex items-center justify-between">
+            <h3 className="font-mono text-xs font-medium uppercase tracking-[0.18em] text-slate-400">Certifications</h3>
+            <span className="font-mono text-xs text-slate-600">{String(site.certifications.length).padStart(2, '0')}</span>
+          </div>
+          <ul className="grid gap-4 sm:grid-cols-2">
+            {site.certifications.map((c) => (
+              <li key={c.name}>
+                <Card className="flex h-full gap-4 p-5">
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-accent-400/20 bg-accent-400/10 text-accent-300">
+                    <Award size={18} />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="font-medium leading-snug text-white">{c.name}</p>
+                    <p className="mt-1 text-sm text-slate-400">
+                      {c.issuer}
+                      {c.year ? <span className="text-slate-500"> · {c.year}</span> : null}
+                    </p>
+                  </div>
+                </Card>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
     </Section>
   )
 }
@@ -514,7 +681,9 @@ function Education() {
 function Contact() {
   const channels = [
     { Icon: Mail, label: 'Email', value: site.email, href: `mailto:${site.email}` },
-    { Icon: Phone, label: 'Phone', value: site.phone, href: `tel:${site.phone.replaceAll(' ', '')}` },
+    ...(site.showPhone && site.phone
+      ? [{ Icon: Phone, label: 'Phone', value: site.phone, href: `tel:${site.phone.replaceAll(' ', '')}` }]
+      : []),
     ...activeSocials
       .filter((s) => s.label !== 'Email')
       .map((s) => ({ Icon: s.Icon, label: s.label, value: 'View profile', href: s.href })),
@@ -535,16 +704,16 @@ function Contact() {
               key={label}
               href={href}
               {...(href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-              className="group flex items-center gap-4 rounded-2xl border border-white/[0.08] bg-white/[0.025] p-5 transition hover:border-cyan-400/30 hover:bg-white/[0.04]"
+              className="group flex items-center gap-4 rounded-2xl border border-white/[0.08] bg-white/[0.025] p-5 transition hover:border-accent-400/30 hover:bg-white/[0.04]"
             >
-              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-cyan-400/10 text-cyan-300">
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-accent-400/10 text-accent-300">
                 <Icon size={19} />
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block text-xs font-medium uppercase tracking-wider text-slate-500">{label}</span>
                 <span className="mt-0.5 block truncate text-[15px] font-medium text-white">{value}</span>
               </span>
-              <ArrowUpRight size={18} className="text-slate-500 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-cyan-300" />
+              <ArrowUpRight size={18} className="text-slate-500 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent-300" />
             </a>
           ))}
         </div>

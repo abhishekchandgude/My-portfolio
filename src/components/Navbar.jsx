@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion as Motion } from 'framer-motion'
-import { Menu, X } from 'lucide-react'
+import { Menu, Moon, Sun, X } from 'lucide-react'
 import { site } from '../data/site'
 
 const navLinks = [
@@ -37,6 +37,38 @@ function useActiveSection(ids) {
 
 const sectionIds = ['home', ...navLinks.map((l) => l.id), 'contact']
 
+/** Light/dark switch. public/theme.js sets the first theme before paint; this keeps it in sync. */
+function ThemeToggle() {
+  // No document when the page is pre-rendered at build time (scripts/prerender.mjs).
+  const [theme, setTheme] = useState(() =>
+    typeof document === 'undefined' ? 'dark' : document.documentElement.dataset.theme || 'dark',
+  )
+  const next = theme === 'dark' ? 'light' : 'dark'
+
+  function toggle() {
+    document.documentElement.dataset.theme = next
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', next === 'light' ? '#f5f6fb' : '#070812')
+    try {
+      localStorage.setItem('theme', next)
+    } catch {
+      /* storage blocked: the choice lasts for this visit */
+    }
+    setTheme(next)
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={toggle}
+      aria-label={`Switch to ${next} theme`}
+      title={`Switch to ${next} theme`}
+      className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-white/10 text-slate-300 transition hover:border-white/25 hover:text-white"
+    >
+      {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
+    </button>
+  )
+}
+
 export default function Navbar() {
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
@@ -57,12 +89,12 @@ export default function Navbar() {
   return (
     <header
       className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
-        scrolled || open ? 'border-b border-white/[0.06] bg-[#05070d]/80 backdrop-blur-xl' : 'border-b border-transparent'
+        scrolled || open ? 'border-b border-white/[0.06] bg-ink/80 backdrop-blur-xl' : 'border-b border-transparent'
       }`}
     >
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-8">
         <a href="#home" className="group flex items-center gap-3" aria-label="Back to top">
-          <span className="grid h-9 w-9 place-items-center rounded-lg bg-gradient-to-br from-cyan-300 to-sky-500 font-mono text-sm font-bold text-slate-950">
+          <span className="grid h-9 w-9 place-items-center rounded-lg bg-gradient-to-br from-accent-300 to-accent2-500 font-mono text-sm font-bold text-slate-950">
             {initials}
           </span>
           <span className="hidden text-sm font-semibold text-white sm:block">{site.name}</span>
@@ -81,7 +113,7 @@ export default function Navbar() {
               {active === l.id ? (
                 <Motion.span
                   layoutId="nav-underline"
-                  className="absolute inset-x-3 -bottom-px h-px bg-cyan-400"
+                  className="absolute inset-x-3 -bottom-px h-px bg-accent-400"
                 />
               ) : null}
             </a>
@@ -89,9 +121,10 @@ export default function Navbar() {
         </nav>
 
         <div className="flex items-center gap-2">
+          <ThemeToggle />
           <a
             href="#contact"
-            className="hidden rounded-lg bg-white px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-cyan-200 sm:inline-flex"
+            className="hidden rounded-lg bg-white px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-accent-200 sm:inline-flex"
           >
             Let&apos;s talk
           </a>

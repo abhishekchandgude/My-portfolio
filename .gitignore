@@ -22,3 +22,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Secrets and local settings (EmailJS keys live in .env)
+.env
+.env.*
+!.env.example
